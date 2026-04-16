@@ -25,6 +25,43 @@ You curate sources, ask questions, and direct the analysis. The LLM does the sum
 | **Lint** | Health-check: find contradictions, orphans, stale content, missing links |
 | **Save** | File a valuable answer back into the wiki as a new page |
 
+> **Note on provenance.** `Ingest`, `Query`, and `Lint` come from [Karpathy's original LLM Wiki concept](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f). `Save` is a template extension — the original describes filing good answers back into the wiki as a byproduct of `Query`; this template promotes it to an explicit skill for clarity. `/query` is also manually invoked only (see [Multi-IDE support](#multi-ide-support) below).
+
+### Architecture
+
+```mermaid
+graph TD
+    subgraph AutoLoad [Auto-loaded schema layer]
+        CLAUDE["CLAUDE.md"]
+        CursorRule[".cursor/rules/wiki-operations.mdc"]
+        WindsurfRule[".windsurf/rules/wiki-operations.md"]
+    end
+
+    subgraph Skills [Operation logic - single source of truth]
+        Ingest[".claude/skills/ingest/SKILL.md"]
+        Query[".claude/skills/query/SKILL.md"]
+        Lint[".claude/skills/lint/SKILL.md"]
+        Save[".claude/skills/save/SKILL.md - extension"]
+    end
+
+    subgraph Data [Content layer]
+        Raw["raw/ - immutable"]
+        Wiki["wiki/ - LLM-owned"]
+    end
+
+    CLAUDE -->|"Claude Code auto-discovers"| Skills
+    CursorRule -->|"progressive disclosure"| Skills
+    WindsurfRule -->|"progressive disclosure"| Skills
+
+    Ingest -->|read| Raw
+    Ingest -->|write| Wiki
+    Query -->|read| Wiki
+    Lint -->|read/write| Wiki
+    Save -->|write| Wiki
+```
+
+Auto-loaded schema files are thin pointers; the real workflow always lives in `.claude/skills/*/SKILL.md`, so operation logic is maintained in exactly one place regardless of which IDE you use.
+
 ## Directory structure
 
 ```
@@ -117,6 +154,10 @@ Operation logic lives in `.claude/skills/` — a single source of truth. Each ID
 ### Design principle
 
 Only maintain operation logic once. Cursor and Windsurf rules are thin pointers (~20 lines) that tell the agent "this is a wiki project" and direct it to read the appropriate SKILL.md when an operation is triggered.
+
+### Manual invocation
+
+All four operations are manually invoked. In particular, `/query` does **not** auto-run on every conversational question you ask the agent — that would append a log entry to `wiki/log.md` for each casual message and quickly make the log useless. Use `/query <question>` in Claude Code, or in Cursor/Windsurf say something like "query the wiki about X" or "run /query for X", when you want a cited answer recorded in the log.
 
 ## Obsidian integration
 

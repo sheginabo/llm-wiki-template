@@ -45,6 +45,7 @@ Perform a comprehensive health check on the wiki.
    ### Frontmatter issues
    - Pages missing required frontmatter fields
    - Inconsistent tags or types
+   - **Exemption**: pages with `type: index | log | overview` are system meta files and only require `title`, `type`, `updated` (plus `created` once set). Do NOT flag them for missing `sources` or `tags`.
 
 3. **Generate a lint report** organized by severity:
    - **Errors**: contradictions, broken links, missing index entries

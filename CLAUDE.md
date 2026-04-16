@@ -46,6 +46,13 @@ tags:
 - When new information contradicts existing pages, flag the contradiction explicitly
 - Cite sources with `[[source-page-name]]` links
 
+### Type values
+
+- **Content types** (require full frontmatter with `created`, `sources`, `tags`):
+  `source | entity | concept | analysis`
+- **Meta types** (reserved for system files in `wiki/`; only `title`, `type`, `updated` are required; `sources` and `tags` are omitted):
+  `index | log | overview`
+
 ## Special files
 
 - **`wiki/index.md`** — Content catalog. Every page listed with a link and one-line summary, organized by type. Read this first when answering any query.
@@ -54,9 +61,18 @@ tags:
 
 ## Operations
 
-Four slash commands are available in `.claude/skills/`:
+Four operations are available. The first three (`/ingest`, `/query`, `/lint`) come from the original LLM Wiki pattern; `/save` is an explicit extension (see "Extensions to the original pattern" below).
 
-- **`/ingest <path>`** — Process a raw source into the wiki
-- **`/query <question>`** — Search and answer from the wiki
-- **`/lint`** — Health-check the wiki for issues
-- **`/save <title>`** — Save a valuable answer as a wiki page
+When the user asks to perform one of these, read the corresponding SKILL.md for the full workflow:
+
+- **`/ingest <path>`** — Process a raw source into the wiki. Read [.claude/skills/ingest/SKILL.md](.claude/skills/ingest/SKILL.md)
+- **`/query <question>`** — Search and answer from the wiki. Read [.claude/skills/query/SKILL.md](.claude/skills/query/SKILL.md)
+- **`/lint`** — Health-check the wiki for issues. Read [.claude/skills/lint/SKILL.md](.claude/skills/lint/SKILL.md)
+- **`/save <title>`** — Save a valuable answer as a wiki page. Read [.claude/skills/save/SKILL.md](.claude/skills/save/SKILL.md)
+
+## Extensions to the original pattern
+
+This template follows Karpathy's [LLM Wiki concept](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) but makes two explicit additions/clarifications:
+
+1. **`/save` as a standalone operation** — the original gist describes three operations (Ingest, Query, Lint) and mentions that "good answers can be filed back into the wiki as new pages" as a byproduct of Query. We promote that behaviour to its own skill for clarity and explicit user control.
+2. **`/query` is manually invoked only** — to keep `log.md` clean, `/query` does NOT auto-trigger on every conversational question. Use the slash command (or an equivalent natural-language invocation in Cursor/Windsurf, e.g. "query the wiki about X") when you want the wiki to answer through the documented workflow and record an entry in the log.

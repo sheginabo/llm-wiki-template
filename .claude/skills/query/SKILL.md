@@ -5,11 +5,17 @@ description: >-
   synthesizes an answer with citations, and optionally saves valuable answers
   as new wiki pages. Use when the user asks a question about the wiki's domain.
 argument-hint: "[question]"
+disable-model-invocation: true
 ---
 
 # Query
 
 Answer questions by searching and synthesizing wiki content.
+
+> **Manual-only**: this skill runs only when the user explicitly invokes
+> `/query` (or asks Cursor/Windsurf to "query the wiki about X"). Regular
+> conversational questions during chat do NOT auto-trigger this workflow —
+> that would pollute `log.md` with a log entry per casual question.
 
 ## Workflow
 
