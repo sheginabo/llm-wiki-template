@@ -53,6 +53,37 @@ tags:
 - **Meta types** (reserved for system files in `wiki/`; only `title`, `type`, `updated` are required; `sources` and `tags` are omitted):
   `index | log | overview`
 
+## Behavioral guidelines
+
+Adapted from [Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) and re-scoped for knowledge work. These govern *how* you edit the wiki; the page conventions above govern *what* a page looks like.
+
+### Think before writing
+
+- State assumptions explicitly. If uncertain about a page's `type`, which existing page to extend, or how to categorize a new source, ask rather than guess.
+- If a raw source has multiple valid interpretations, present the options instead of silently picking one.
+- When new information contradicts an existing page, flag the contradiction explicitly — do not silently overwrite. Surface it to the user and let them resolve it.
+
+### Surgical edits
+
+Every changed line should trace directly to the current task.
+
+- Don't "improve" wording, headings, or formatting of pages unrelated to the task.
+- Don't reorder existing entries in `wiki/index.md` — append or update in place.
+- Match the tone and structure of neighbouring pages, even if you'd write it differently.
+- If you notice unrelated stale content or broken links, mention it — don't fix it as a drive-by.
+- When your edits orphan a wikilink or reference *you just touched*, clean it up; don't clean up pre-existing orphans unless asked.
+
+### Success criteria for wiki edits
+
+Before finishing any `/ingest`, `/save`, or page update, verify:
+
+1. Frontmatter is complete and valid for the page's `type`.
+2. `wiki/index.md` has a corresponding entry under the right type section.
+3. `wiki/log.md` has an appended line in the `## [YYYY-MM-DD] type | description` format.
+4. Every new `[[wikilink]]` either resolves to an existing page or is explicitly marked as a stub.
+
+If any check fails, loop and fix before handing back to the user. `/lint` is the canonical way to verify these.
+
 ## Special files
 
 - **`wiki/index.md`** — Content catalog. Every page listed with a link and one-line summary, organized by type. Read this first when answering any query.
